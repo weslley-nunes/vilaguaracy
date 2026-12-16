@@ -92,6 +92,7 @@ export default function CoordenacaoPage() {
                         <option>2º Bimestre</option>
                         <option>3º Bimestre</option>
                         <option>4º Bimestre</option>
+                        <option>Recuperação</option>
                     </select>
                 </div>
             </header>

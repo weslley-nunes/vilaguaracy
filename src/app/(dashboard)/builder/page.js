@@ -360,7 +360,7 @@ export default function BuilderPage() {
             // Apply sorting logic to match PDF output
             const subjectOrder = [
                 "Arte", "Educação Física", "Língua Inglesa", "Inglês",
-                "Língua Portuguesa", "História", "Geografia", "Ciências", "Matemática"
+                "Língua Portuguesa", "Libras", "História", "Geografia", "Ciências", "Matemática"
             ];
             
             const getSubjectIndex = (subjectName) => {
@@ -629,7 +629,7 @@ export default function BuilderPage() {
                             <div>
                                 <label className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1 block">Disciplina do Bloco</label>
                                 <select value={subject} onChange={(e) => setSubject(e.target.value)} disabled={!!isCollaboratorUser} className="w-full p-2.5 rounded-lg border border-gray-300 dark:border-white/10 text-gray-900 dark:text-gray-100 bg-white dark:bg-white/5 focus:border-vg-dark outline-none text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed">
-                                    {["Geral", "Matemática", "História", "Geografia", "Língua Portuguesa", "Língua Inglesa", "Arte", "Ciências", "Biologia", "Física", "Química", "Educação Física", "Filosofia", "Sociologia"].map(s => <option key={s} value={s}>{s}</option>)}
+                                    {["Geral", "Matemática", "História", "Geografia", "Língua Portuguesa", "Libras", "Língua Inglesa", "Arte", "Ciências", "Biologia", "Física", "Química", "Educação Física", "Filosofia", "Sociologia"].map(s => <option key={s} value={s}>{s}</option>)}
                                 </select>
                             </div>
                         </div>

@@ -15,7 +15,7 @@ import {
     TrendingUp, 
     FileSearch, 
     PlusSquare, 
-    ClipboardList, Archive, Database, Landmark 
+    ClipboardList, Archive, Database, Landmark, RotateCcw 
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -34,6 +34,7 @@ export default function Sidebar({ isCollapsed, setIsCollapsed }) {
             { href: "/investimento", label: "Banco Vila • Ações", icon: Landmark },
             { href: "/builder", label: "Criar Avaliação Base", icon: PlusSquare },
             { href: "/exams", label: "Todas as Provas", icon: ClipboardList },
+            { href: "/recuperacao", label: "Recuperação", icon: RotateCcw },
             { href: "/arquivos", label: "Avaliações Anteriores", icon: Archive },
             { href: "/scanner", label: "Scanner de Correção", icon: Sparkles },
             { href: "/resultados", label: "Resultados Analíticos", icon: BarChart2 },
@@ -51,6 +52,7 @@ export default function Sidebar({ isCollapsed, setIsCollapsed }) {
             { href: "/resultados", label: "Resultados Analíticos", icon: BarChart2 },
             { href: "/coordenacao", label: "Progresso de Provas", icon: Activity },
             { href: "/exams", label: "Acompanhamento", icon: FileSearch },
+            { href: "/recuperacao", label: "Recuperação", icon: RotateCcw },
             { href: "/arquivos", label: "Avaliações Anteriores", icon: Archive },
             { href: "/habilidades", label: "Habilidades", icon: TrendingUp },
             { href: "/tutorial", label: "Tutoriais", icon: BookOpen },
@@ -61,6 +63,7 @@ export default function Sidebar({ isCollapsed, setIsCollapsed }) {
             { href: "/investimento", label: "Banco Vila • Ações", icon: Landmark },
             { href: "/builder", label: "Adicionar Questões", icon: PlusSquare },
             { href: "/exams", label: "Minhas Avaliações", icon: ClipboardList },
+            { href: "/recuperacao", label: "Recuperação", icon: RotateCcw },
             { href: "/arquivos", label: "Avaliações Anteriores", icon: Archive },
             { href: "/scanner", label: "Scanner de Correção", icon: Sparkles },
             { href: "/resultados", label: "Resultados Analíticos", icon: BarChart2 },
