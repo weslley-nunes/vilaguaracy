@@ -20,7 +20,11 @@ export default function RecuperacaoPage() {
     const [exams, setExams] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const isManagement = activeRole === "gestao" || activeRole === "coordenador";
+    const isManagement =
+        activeRole === "gestao" ||
+        activeRole === "coordenador" ||
+        user?.role === "gestao" ||
+        user?.role === "coordenador";
 
     useEffect(() => {
         if (user) {
