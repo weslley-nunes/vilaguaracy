@@ -1,14 +1,117 @@
 import React, { forwardRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 
+const normalizeMathText = (text) => {
+    if (typeof text !== 'string') return String(text || "");
+
+    let result = text;
+
+    // Unwrap LaTeX inline delimiters \( ... \)
+    result = result.replace(/\\\((.+?)\\\)/g, '$1');
+
+    // Unwrap $...$ only when it is math (not currency like R$ 1.500,00)
+    result = result.replace(/(^|[^R\w])\$([^$\n]+?)\$/g, (match, prefix, inner) => {
+        if (/^\s*\d+([.,]\d+)*\s*$/.test(inner)) return match;
+        return `${prefix}${inner}`;
+    });
+
+    // Replace common LaTeX math symbols
+    result = result
+        .replace(/\\times\b/g, '×')
+        .replace(/\\cdot\b/g, '·')
+        .replace(/\\div\b/g, '÷')
+        .replace(/\\pm\b/g, '±')
+        .replace(/\\leq?\b/g, '≤')
+        .replace(/\\geq?\b/g, '≥')
+        .replace(/\\neq?\b/g, '≠')
+        .replace(/\\approx\b/g, '≈')
+        .replace(/\\pi\b/g, 'π')
+        .replace(/\\alpha\b/g, 'α')
+        .replace(/\\beta\b/g, 'β')
+        .replace(/\\theta\b/g, 'θ')
+        .replace(/\\Delta\b/g, 'Δ')
+        .replace(/\\infty\b/g, '∞')
+        .replace(/\\Rightarrow\b/g, '⇒')
+        .replace(/\\rightarrow\b/g, '→')
+        .replace(/(\^\\circ|\\degree|\^\{\\circ\})/g, '°');
+
+    // Replace "x" or "X" used as multiplication between numbers (e.g., "5 x 10^-9", "0,5 x 10^-8")
+    result = result.replace(/(\d|\))\s+[xX]\s+(?=\d)/g, '$1 × ');
+
+    return result;
+};
+
+const renderMathInline = (text, keyPrefix = 'm') => {
+    const normalized = normalizeMathText(text);
+    const tokenRegex = /(\\frac\{[^}]+\}\{[^}]+\}|\\sqrt\{[^}]+\}|\^(?:\{[^}]+\}|\([^)]+\)|[+-]?\d+[a-zA-Z]?|[a-zA-Z])|[A-Za-z0-9\)]_(?:\{[^}]+\}|[0-9]+|[a-zA-Z])(?![_a-zA-Z0-9]))/g;
+    const parts = normalized.split(tokenRegex);
+
+    return parts.map((part, idx) => {
+        if (!part) return null;
+        const key = `${keyPrefix}-${idx}`;
+
+        if (part.startsWith('\\frac{')) {
+            const m = part.match(/^\\frac\{([^}]+)\}\{([^}]+)\}$/);
+            if (m) {
+                return (
+                    <span key={key} className="inline-flex flex-col items-center align-middle mx-0.5 leading-none text-[0.85em]">
+                        <span className="border-b border-current px-0.5 pb-[1px]">{renderMathInline(m[1], `${key}-n`)}</span>
+                        <span className="pt-[1px]">{renderMathInline(m[2], `${key}-d`)}</span>
+                    </span>
+                );
+            }
+        }
+
+        if (part.startsWith('\\sqrt{')) {
+            const m = part.match(/^\\sqrt\{([^}]+)\}$/);
+            if (m) {
+                return (
+                    <span key={key} className="inline-flex items-baseline whitespace-nowrap">
+                        <span>√</span>
+                        <span className="border-t border-current px-0.5 leading-tight">{renderMathInline(m[1], `${key}-r`)}</span>
+                    </span>
+                );
+            }
+        }
+
+        if (part.startsWith('^')) {
+            let exp = part.slice(1);
+            if ((exp.startsWith('{') && exp.endsWith('}')) || (exp.startsWith('(') && exp.endsWith(')'))) {
+                exp = exp.slice(1, -1);
+            }
+            return (
+                <sup key={key} className="text-[0.72em] leading-none align-super">
+                    {exp}
+                </sup>
+            );
+        }
+
+        const subMatch = part.match(/^([A-Za-z0-9\)])_(\{[^}]+\}|[0-9]+|[a-zA-Z])$/);
+        if (subMatch) {
+            let sub = subMatch[2];
+            if (sub.startsWith('{') && sub.endsWith('}')) {
+                sub = sub.slice(1, -1);
+            }
+            return (
+                <React.Fragment key={key}>
+                    {subMatch[1]}
+                    <sub className="text-[0.72em] leading-none align-sub">{sub}</sub>
+                </React.Fragment>
+            );
+        }
+
+        return part;
+    });
+};
+
 const renderFormattedText = (text) => {
     if (typeof text !== 'string') return String(text || "");
     const parts = text.split(/(\*\*[^*]+\*\*)/g);
     return parts.map((part, i) => {
         if (part.startsWith('**') && part.endsWith('**')) {
-            return <strong key={i} className="font-bold">{part.slice(2, -2)}</strong>;
+            return <strong key={i} className="font-bold">{renderMathInline(part.slice(2, -2), `b-${i}`)}</strong>;
         }
-        return part;
+        return <React.Fragment key={i}>{renderMathInline(part, `t-${i}`)}</React.Fragment>;
     });
 };
 
@@ -522,11 +625,11 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
                                                         <div className="flex-1">
                                                             {q.supportText && (
                                                                 <div 
-                                                                    className={`mb-3 text-[12px] leading-relaxed break-words rich-text-content image-${q.imageSize || 'medium'}`}
+                                                                    className={`mb-3 text-[12px] leading-relaxed break-words text-justify rich-text-content image-${q.imageSize || 'medium'}`}
                                                                     dangerouslySetInnerHTML={{ __html: q.supportText }}
                                                                 />
                                                             )}
-                                                            <p className={`whitespace-pre-wrap inline ${isAdapted ? 'font-medium' : ''} ${lineHeight}`}>
+                                                            <p className={`whitespace-pre-wrap block text-justify ${isAdapted ? 'font-medium' : ''} ${lineHeight}`}>
                                                                 {renderFormattedText(q.text)}
                                                                 {q.habilidade && q.habilidade !== "N/A" && printConfig?.showHabilidades !== false && (
                                                                     <span className="ml-2 px-2 py-0.5 bg-vg-light text-vg-hover border border-vg-light text-[9px] font-bold rounded-full uppercase tracking-wider inline-flex items-center align-middle relative -top-0.5 print:border-gray-300 print:text-gray-500 print:bg-transparent">
@@ -619,7 +722,7 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
                                                                         className={`flex items-start gap-2 p-1.5 rounded transition-colors ${displayAsCorrect ? 'bg-green-100 dark:bg-green-900/30 -ml-1 pl-1.5' : ''} ${onQuestionChange ? 'cursor-pointer hover:bg-gray-100 group' : ''}`}
                                                                     >
                                                                         <span className={`font-medium ${isAdapted ? 'text-[22px] font-bold' : 'text-sm'} ${displayAsCorrect ? 'text-green-700 font-bold' : ''}`}>({optionLetter.toLowerCase()})</span>
-                                                                        <span className={`flex-1 ${isAdapted ? 'text-[22px]' : ''} ${displayAsCorrect ? 'text-green-700 font-bold' : ''}`}>{cleanOpt}</span>
+                                                                        <span className={`flex-1 text-justify ${isAdapted ? 'text-[22px]' : ''} ${displayAsCorrect ? 'text-green-700 font-bold' : ''}`}>{renderFormattedText(cleanOpt)}</span>
                                                                         
                                                                         {onQuestionChange && (
                                                                             <span className={`print:hidden text-[10px] uppercase font-bold px-2 py-0.5 rounded transition-opacity ${isCorrectOption ? 'bg-green-600 text-white opacity-100' : 'bg-gray-200 text-gray-500 opacity-0 group-hover:opacity-100'}`}>
