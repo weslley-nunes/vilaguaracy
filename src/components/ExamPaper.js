@@ -357,7 +357,7 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
     const usedVerbsList = Array.from(usedVerbs).sort();
 
     return (
-        <div ref={ref} className={`bg-white p-12 shadow-lg min-h-[1123px] w-[794px] mx-auto text-black print:shadow-none print:w-full relative ${isAdapted ? 'text-[22px]' : ''}`} style={fontStyle}>
+        <div ref={ref} className={`bg-white p-12 print:p-4 shadow-lg min-h-[1123px] w-[794px] mx-auto text-black print:shadow-none print:w-full relative ${isAdapted ? 'text-[22px]' : ''}`} style={fontStyle}>
 
             {/* Header */}
             <div className="mb-4">
@@ -408,19 +408,19 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
 
                             {/* Row 5 */}
                             <div className="mt-1">
-                                <p>Estudante: <span className="inline-block w-[500px] border-b border-black">{studentName || ""}</span></p>
+                                <p className="flex items-baseline gap-1.5"><span>Estudante:</span><span className="flex-1 border-b border-black font-bold min-h-[16px]">{studentName || ""}</span></p>
                             </div>
                         </div>
                     </div>
                 )}
                 
-                <div className="mt-5 text-center">
+                <div className="mt-3 text-center">
                     <h2 className={`${titleSize} font-bold uppercase`}>{title || "Avaliação"} {isAdapted && <span className="text-[12px] block normal-case mt-1">(Prova Adaptada - Fonte Ampliada)</span>}</h2>
                 </div>
             </div>
 
             {/* Split Section: Instructions, Tabelinha & Answer Sheet */}
-            <div className="flex flex-row items-stretch gap-6 mb-6 w-full">
+            <div className="flex flex-row items-stretch gap-4 mb-4 w-full print:break-inside-avoid">
                 {/* Left Column: Instructions & Tabelinha */}
                 <div className="flex-1 flex flex-col gap-4">
                     {/* Instructions */}
@@ -459,7 +459,7 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
 
                 {/* Right Column: INTEGRATED ANSWER SHEET (Optimized for Vertical Photo) */}
                 {multipleChoiceQuestions.length > 0 && (
-                    <div className="w-[420px] shrink-0 border-[3px] border-black p-4 bg-white print:bg-transparent relative flex flex-col items-center print:break-inside-avoid">
+                    <div className="w-[420px] shrink-0 border-[3px] border-black p-3 bg-white print:bg-transparent relative flex flex-col items-center print:break-inside-avoid">
                         {/* High-Precision Alignment Markers (24x24px anchor points) */}
                         <div className="absolute top-0 left-0 w-6 h-6 bg-black print:block"></div>
                         <div className="absolute top-0 right-0 w-6 h-6 bg-black print:block"></div>
@@ -467,7 +467,7 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
                         <div className="absolute bottom-0 right-0 w-6 h-6 bg-black print:block"></div>
 
                         {/* Title and ID block inside answer sheet */}
-                        <div className="flex w-full items-center justify-between mb-3 px-2 mt-2 border-b border-black pb-2">
+                        <div className="flex w-full items-center justify-between mb-2 px-2 mt-1 border-b border-black pb-1.5">
                             <div className="flex-1 flex flex-col items-start pr-2">
                                 <p className="text-sm font-bold uppercase tracking-widest w-full">Folha de Respostas</p>
                                 <span className="text-[10px] uppercase font-bold text-gray-800 leading-tight mt-1">
@@ -519,7 +519,7 @@ const ExamPaper = forwardRef(({ questions, title, collaborators = [], headerConf
                                 }
                                 
                                 const renderColumn = (colItems, bIdx) => (
-                                    <div key={bIdx} className={`border-t-2 border-black pt-1 flex flex-col gap-y-3 ${isAdapted ? 'w-[190px]' : 'w-[160px]'}`}>
+                                    <div key={bIdx} className={`border-t-2 border-black pt-1 flex flex-col ${isAdapted ? 'gap-y-3 w-[190px]' : (multipleChoiceQuestions.length > 20 ? 'gap-y-1.5 w-[160px]' : 'gap-y-2 w-[160px]')}`}>
                                         {colItems.map((item, idx) => {
                                             if (item.type === 'header') {
                                                 return <p key={`h-${idx}`} className={`font-black uppercase text-center truncate ${isAdapted ? 'text-[14px]' : 'text-[9px]'} ${idx > 0 ? 'mt-2' : ''}`}>{item.text}</p>;
